@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Brahmastra Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:white;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.instagram-gradient{background:linear-gradient(45deg,#405DE6,#5851DB,#833AB4,#C13584,#E1306C,#FD1D1D,#F56040,#F77737,#FCAF45,#FFDC80)}
+.story-ring{background:linear-gradient(45deg,#8B5CF6,#EC4899);padding:2px;border-radius:50%}
+.post-card{background:#1a1a1a;border-radius:12px;border:1px solid #333}
+.status-bar{height:3px;background:#333;width:100%}
+.status-progress{height:100%;background:linear-gradient(to right,#8B5CF6,#EC4899);width:33%}
+.highlight-ring{background:#333;padding:1.5px;border-radius:50%}
+.feed-item{transition:transform 0.2s}
+.feed-item:hover{transform:translateY(-5px)}
+.tab-active{border-bottom:2px solid #EC4899}
+.floating-btn{box-shadow:0 4px 20px rgba(139,92,246,0.3)}
+.ribbon{position:absolute;top:10px;left:-5px;padding:5px 15px;background:#EC4899;color:white;font-weight:bold;transform:rotate(-45deg);box-shadow:0 2px 5px rgba(0,0,0,0.2)}
+.ribbon:before,.ribbon:after{content:'';position:absolute;border-style:solid;border-color:transparent}
+.ribbon:before{top:100%;left:0;border-width:0 5px 5px 0;border-right-color:#C13584}
+.ribbon:after{top:100%;right:0;border-width:0 0 5px 5px;border-left-color:#C13584}
+.pulse{animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(139,92,246,0.7)}70%{box-shadow:0 0 0 10px rgba(139,92,246,0)}100%{box-shadow:0 0 0 0 rgba(139,92,246,0)}}
+.game-card{position:relative;overflow:hidden}
+.platform-tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.7);color:white;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:bold}
+.price-tag{position:absolute;top:10px;right:10px;background:#10B981;color:white;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold}
+.wishlist-btn{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,0.7);color:white;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10}
+.wishlist-btn.active{background:#EC4899}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:50;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity 0.3s}
+.modal.active{opacity:1;visibility:visible}
+.scroll-track{display:flex;gap:16px;animation:scrollLeft 40s linear infinite}
+@keyframes scrollLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rating-stars{color:#FBBF24}
+.discount-badge{position:absolute;top:10px;left:10px;background:#EF4444;color:white;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:bold}
+.coupon-card{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white}
+.trending-badge{background:linear-gradient(45deg,#FF6B6B,#FF8E53)}
+.hot-badge{background:linear-gradient(45deg,#FF416C,#FF4B2B)}
+.new-badge{background:linear-gradient(45deg,#36D1DC,#5B86E5)}
+.skeleton{background:linear-gradient(90deg,#1a1a1a 25%,#2a2a2a 50%,#1a1a1a 75%);background-size:200% 100%;animation:loading 1.5s infinite}
+@keyframes loading{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.filter-btn.active{background:#8B5CF6;color:white}
+.toast{position:fixed;top:100px;right:20px;background:#10B981;color:white;padding:12px 20px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:100;transform:translateX(150%);transition:transform 0.3s}
+.toast.show{transform:translateX(0)}
+.toast.error{background:#EF4444}
+.toast.warning{background:#F59E0B}
+.cart-animation{animation:cartBounce 0.5s}
+@keyframes cartBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+</style>
+</head>
+<body class="pb-20">
+
+<!-- Top Navigation Bar -->
+<div class="fixed top-0 left-0 right-0 bg-black bg-opacity-90 backdrop-blur-lg z-50 px-4 py-3 flex items-center justify-between border-b border-gray-800">
+  <div class="flex items-center gap-2">
+    <div class="instagram-gradient w-10 h-10 rounded-lg flex items-center justify-center cursor-pointer" onclick="window.location.reload()">
+      <i class="fas fa-gamepad text-white text-xl"></i>
+    </div>
+    <div class="hidden sm:block">
+      <h1 class="font-bold text-lg">brahmastra.games</h1>
+      <p class="text-gray-400 text-xs">Premium Game Store</p>
+    </div>
+  </div>
+  
+  <!-- Search Bar -->
+  <div class="flex-1 max-w-md mx-4 hidden md:block">
+    <div class="relative">
+      <input type="text" id="searchInput" placeholder="Search games..." 
+             class="w-full bg-gray-900 text-white rounded-full pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+      <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+      <div id="searchResults" class="absolute top-full left-0 right-0 bg-gray-900 rounded-lg mt-1 shadow-xl hidden max-h-96 overflow-y-auto z-10"></div>
+    </div>
+  </div>
+  
+  <div class="flex items-center gap-4">
+    <!-- Mobile Search -->
+    <button id="mobileSearchBtn" class="md:hidden p-2">
+      <i class="fas fa-search text-xl"></i>
+    </button>
+    
+    <!-- Wishlist -->
+    <button id="wishlistBtn" class="p-2 relative">
+      <i class="far fa-heart text-xl"></i>
+      <span id="wishlistCount" class="absolute -top-1 -right-1 bg-pink-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+    </button>
+    
+    <!-- Cart -->
+    <button id="cartBtn" class="p-2 relative">
+      <i class="fas fa-shopping-cart text-xl"></i>
+      <span id="cartCount" class="absolute -top-1 -right-1 bg-green-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+    </button>
+    
+    <!-- User -->
+    <button id="userBtn" class="p-2">
+      <i class="fas fa-user-circle text-xl"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Mobile Search Overlay -->
+<div id="mobileSearchOverlay" class="fixed inset-0 bg-black bg-opacity-90 z-40 hidden">
+  <div class="pt-20 px-4">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="relative flex-1">
+        <input type="text" id="mobileSearchInput" placeholder="Search games..." 
+               class="w-full bg-gray-900 text-white rounded-full pl-10 pr-4 py-3 text-sm focus:outline-none">
+        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+      </div>
+      <button onclick="closeMobileSearch()" class="bg-gray-800 p-3 rounded-full">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div id="mobileSearchResults" class="space-y-2 max-h-96 overflow-y-auto"></div>
+  </div>
+</div>
+
+<!-- Stories Section -->
+<div class="pt-20 px-4 pb-4">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-bold">New Releases</h2>
+    <button class="text-purple-400 text-sm font-bold">See All</button>
+  </div>
+  
+  <div id="storiesContainer" class="flex overflow-x-auto gap-4 pb-2">
+    <!-- Stories will be loaded here -->
+  </div>
+</div>
+
+<!-- Upcoming Games Track -->
+<div class="px-4 my-6">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-bold">🔥 Coming Soon</h2>
+    <button class="text-purple-400 text-sm font-bold">Pre-order</button>
+  </div>
+  
+  <div class="overflow-hidden">
+    <div id="upcomingTrack" class="scroll-track"></div>
+  </div>
+</div>
+
+<!-- Main Content Tabs -->
+<div class="flex border-b border-gray-800 px-4">
+  <button id="tabGames" class="flex-1 py-3 font-bold tab-active">Games</button>
+  <button id="tabDeals" class="flex-1 py-3 font-bold text-gray-500">Deals</button>
+  <button id="tabCategories" class="flex-1 py-3 font-bold text-gray-500">Categories</button>
+  <button id="tabOrders" class="flex-1 py-3 font-bold text-gray-500">Orders</button>
+</div>
+
+<!-- Filters Bar -->
+<div class="px-4 my-4 flex items-center gap-2 overflow-x-auto pb-2">
+  <button onclick="filterPlatform('All')" class="filter-btn active px-4 py-2 rounded-full bg-gray-800 text-sm whitespace-nowrap">All</button>
+  <button onclick="filterPlatform('Steam')" class="filter-btn px-4 py-2 rounded-full bg-gray-800 text-sm whitespace-nowrap">
+    <i class="fab fa-steam mr-1"></i> Steam
+  </button>
+  <button onclick="filterPlatform('Epic')" class="filter-btn px-4 py-2 rounded-full bg-gray-800 text-sm whitespace-nowrap">
+    <i class="fas fa-crown mr-1"></i> Epic
+  </button>
+  <button onclick="filterPlatform('Ubisoft')" class="filter-btn px-4 py-2 rounded-full bg-gray-800 text-sm whitespace-nowrap">
+    <i class="fas fa-shield-alt mr-1"></i> Ubisoft
+  </button>
+  <button onclick="filterPlatform('BattleNet')" class="filter-btn px-4 py-2 rounded-full bg-gray-800 text-sm whitespace-nowrap">
+    <i class="fab fa-battle-net mr-1"></i> Battle.net
+  </button>
+  <button onclick="sortByPrice('low')" class="filter-btn px-4 py-2 rounded-full bg-gray-800 text-sm whitespace-nowrap">
+    <i class="fas fa-rupee-sign mr-1"></i> Low to High
+  </button>
+  <button onclick="sortByPrice('high')" class="filter-btn px-4 py-2 rounded-full bg-gray-800 text-sm whitespace-nowrap">
+    <i class="fas fa-rupee-sign mr-1"></i> High to Low
+  </button>
+  <button onclick="showFreeGames()" class="filter-btn px-4 py-2 rounded-full bg-gray-800 text-sm whitespace-nowrap">
+    <i class="fas fa-gift mr-1"></i> Free Games
+  </button>
+</div>
+
+<!-- Coupon Banner -->
+<div class="px-4 my-4">
+  <div class="coupon-card p-4 rounded-xl flex items-center justify-between">
+    <div>
+      <h3 class="font-bold text-lg">GET 20% OFF</h3>
+      <p class="text-sm opacity-90">Use code: BRAHMA20</p>
+      <p class="text-xs opacity-75 mt-1">Valid on orders above ₹1999</p>
+    </div>
+    <button onclick="copyCouponCode()" class="bg-white text-purple-700 font-bold px-4 py-2 rounded-lg">
+      COPY CODE
+    </button>
+  </div>
+</div>
+
+<!-- Game Feed -->
+<div class="px-4 my-4">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-bold text-lg">Featured Games</h2>
+    <div class="flex items-center gap-2">
+      <span id="gameCount" class="text-gray-400 text-sm">Loading...</span>
+      <button onclick="toggleViewMode()" class="p-2 rounded-full bg-gray-800">
+        <i id="viewModeIcon" class="fas fa-th"></i>
+      </button>
+    </div>
+  </div>
+  
+  <div id="gamesFeed" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <!-- Games will be loaded here -->
+  </div>
+  
+  <!-- Loading Skeleton -->
+  <div id="loadingSkeleton" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div class="post-card p-3">
+      <div class="skeleton h-40 rounded-lg mb-3"></div>
+      <div class="skeleton h-4 w-3/4 mb-2"></div>
+      <div class="skeleton h-4 w-1/2"></div>
+    </div>
+    <div class="post-card p-3">
+      <div class="skeleton h-40 rounded-lg mb-3"></div>
+      <div class="skeleton h-4 w-3/4 mb-2"></div>
+      <div class="skeleton h-4 w-1/2"></div>
+    </div>
+    <div class="post-card p-3">
+      <div class="skeleton h-40 rounded-lg mb-3"></div>
+      <div class="skeleton h-4 w-3/4 mb-2"></div>
+      <div class="skeleton h-4 w-1/2"></div>
+    </div>
+    <div class="post-card p-3">
+      <div class="skeleton h-40 rounded-lg mb-3"></div>
+      <div class="skeleton h-4 w-3/4 mb-2"></div>
+      <div class="skeleton h-4 w-1/2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Load More Button -->
+<div class="px-4 my-6 text-center">
+  <button id="loadMoreBtn" onclick="loadMoreGames()" class="bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold py-3 px-8 rounded-lg">
+    Load More Games
+  </button>
+</div>
+
+<!-- Features Section -->
+<div class="px-4 my-8">
+  <h2 class="font-bold text-lg text-center mb-6">Why Choose Brahmastra?</h2>
+  
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="post-card p-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-purple-900 mx-auto mb-3 flex items-center justify-center">
+        <i class="fas fa-bolt text-purple-400 text-xl"></i>
+      </div>
+      <h3 class="font-bold mb-1">Instant Delivery</h3>
+      <p class="text-gray-400 text-sm">Keys delivered within minutes</p>
+    </div>
+    
+    <div class="post-card p-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-green-900 mx-auto mb-3 flex items-center justify-center">
+        <i class="fas fa-shield-alt text-green-400 text-xl"></i>
+      </div>
+      <h3 class="font-bold mb-1">100% Legit</h3>
+      <p class="text-gray-400 text-sm">Official keys only</p>
+    </div>
+    
+    <div class="post-card p-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-blue-900 mx-auto mb-3 flex items-center justify-center">
+        <i class="fas fa-headset text-blue-400 text-xl"></i>
+      </div>
+      <h3 class="font-bold mb-1">24/7 Support</h3>
+      <p class="text-gray-400 text-sm">Always here to help</p>
+    </div>
+    
+    <div class="post-card p-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-pink-900 mx-auto mb-3 flex items-center justify-center">
+        <i class="fas fa-percent text-pink-400 text-xl"></i>
+      </div>
+      <h3 class="font-bold mb-1">Best Prices</h3>
+      <p class="text-gray-400 text-sm">Lowest prices guaranteed</p>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="px-4 my-6 text-center">
+  <div class="text-gray-500 text-sm">
+    <p>© 2024 Brahmastra Game Store. All rights reserved.</p>
+    <div class="flex justify-center gap-6 mt-4 text-xs">
+      <a href="#" class="text-gray-400 hover:text-white">Privacy Policy</a>
+      <a href="#" class="text-gray-400 hover:text-white">Terms of Service</a>
+      <a href="#" class="text-gray-400 hover:text-white">Refund Policy</a>
+      <a href="#" class="text-gray-400 hover:text-white">Contact</a>
+    </div>
+  </div>
+  
+  <div class="flex justify-center gap-4 mt-4">
+    <button class="text-purple-400">
+      <i class="fab fa-instagram text-xl"></i>
+    </button>
+    <button class="text-blue-400">
+      <i class="fab fa-twitter text-xl"></i>
+    </button>
+    <button class="text-red-400">
+      <i class="fab fa-youtube text-xl"></i>
+    </button>
+    <button class="text-green-400">
+      <i class="fab fa-whatsapp text-xl"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ========== MODALS ========== -->
+
+<!-- Game Modal -->
+<div id="gameModal" class="modal" onclick="closeModal()">
+  <div class="post-card w-[95%] sm:w-[90%] md:w-3/4 lg:w-1/2 p-4 m-4 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <button onclick="closeModal()" class="float-right text-xl">&times;</button>
+    
+    <h2 id="modalTitle" class="font-bold text-xl mb-2"></h2>
+    <div class="flex items-center gap-2 mb-3">
+      <span id="modalPlatform" class="text-xs bg-gray-800 px-2 py-1 rounded"></span>
+      <div id="modalBadges" class="flex gap-2"></div>
+    </div>
+    
+    <div class="relative h-64 rounded-lg mb-4 overflow-hidden">
+      <img id="modalImage" class="w-full h-full object-cover" src="" alt="">
+      <div id="modalPrice" class="absolute bottom-4 right-4 bg-green-500 text-white font-bold px-4 py-2 rounded-lg"></div>
+    </div>
+    
+    <p id="modalDesc" class="text-gray-300 mb-4"></p>
+    
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+      <div class="post-card p-3">
+        <div class="text-gray-400 text-sm">Rating</div>
+        <div id="modalRating" class="font-bold text-yellow-400"></div>
+      </div>
+      <div class="post-card p-3">
+        <div class="text-gray-400 text-sm">Release</div>
+        <div id="modalRelease" class="font-bold"></div>
+      </div>
+      <div class="post-card p-3">
+        <div class="text-gray-400 text-sm">Genre</div>
+        <div id="modalGenre" class="font-bold"></div>
+      </div>
+      <div class="post-card p-3">
+        <div class="text-gray-400 text-sm">Players</div>
+        <div id="modalPlayers" class="font-bold"></div>
+      </div>
+    </div>
+    
+    <div class="flex gap-3 mb-4">
+      <button onclick="addToCart(currentGame)" class="flex-1 bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold py-3 rounded-lg flex items-center justify-center gap-2">
+        <i class="fas fa-cart-plus"></i> Add to Cart
+      </button>
+      <button id="modalWishlist" onclick="toggleWishlist(currentGame.id)" class="w-12 bg-gray-800 text-white font-bold py-3 rounded-lg flex items-center justify-center">
+        <i class="far fa-heart"></i>
+      </button>
+      <button onclick="buyNow(currentGame)" class="flex-1 bg-green-600 text-white font-bold py-3 rounded-lg">
+        Buy Now
+      </button>
+    </div>
+    
+    <button onclick="whatsappOrder(currentGame)" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg mb-3 flex items-center justify-center gap-2">
+      <i class="fab fa-whatsapp"></i> Order on WhatsApp
+    </button>
+    
+    <div class="space-y-3">
+      <button onclick="toggleRequirements()" class="w-full bg-gray-800 text-white font-bold py-3 rounded-lg flex items-center justify-between">
+        <span class="flex items-center gap-2">
+          <i class="fas fa-laptop"></i> System Requirements
+        </span>
+        <i id="reqArrow" class="fas fa-chevron-down"></i>
+      </button>
+      
+      <div id="requirements" class="post-card p-3 hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="font-bold mb-2 text-green-400">Minimum</h3>
+            <p class="text-sm text-gray-300" id="minRequirements"></p>
+          </div>
+          <div>
+            <h3 class="font-bold mb-2 text-purple-400">Recommended</h3>
+            <p class="text-sm text-gray-300" id="recRequirements"></p>
+          </div>
+        </div>
+      </div>
+      
+      <button onclick="toggleReviews()" class="w-full bg-gray-800 text-white font-bold py-3 rounded-lg flex items-center justify-between">
+        <span class="flex items-center gap-2">
+          <i class="fas fa-comment"></i> Reviews
+        </span>
+        <i id="reviewArrow" class="fas fa-chevron-down"></i>
+      </button>
+      
+      <div id="reviewsSection" class="post-card p-3 hidden">
+        <div id="reviewsList"></div>
+        <div class="mt-4">
+          <h4 class="font-bold mb-2">Add Your Review</h4>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-gray-400">Rating:</span>
+            <div class="rating-selector">
+              <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="1"></i>
+              <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="2"></i>
+              <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="3"></i>
+              <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="4"></i>
+              <i class="far fa-star text-yellow-400 cursor-pointer" data-rating="5"></i>
+            </div>
+          </div>
+          <textarea id="reviewText" class="w-full bg-gray-900 text-white rounded-lg p-3 text-sm" rows="3" placeholder="Write your review..."></textarea>
+          <button onclick="submitReview()" class="mt-2 bg-purple-600 text-white py-2 px-4 rounded-lg">Submit Review</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Modal -->
+<div id="cartModal" class="modal" onclick="closeCart()">
+  <div class="post-card w-[95%] sm:w-[90%] md:w-3/4 lg:w-1/2 p-4 m-4 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <button onclick="closeCart()" class="float-right text-xl">&times;</button>
+    
+    <h2 class="font-bold text-xl mb-4"><i class="fas fa-shopping-cart mr-2"></i> Your Cart</h2>
+    
+    <div id="cartItems" class="space-y-3 mb-4">
+      <!-- Cart items will be loaded here -->
+    </div>
+    
+    <!-- Coupon Section -->
+    <div class="post-card p-3 mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-bold">Apply Coupon</h3>
+        <button onclick="toggleCouponInput()" class="text-purple-400 text-sm">Have a code?</button>
+      </div>
+      <div id="couponInput" class="hidden flex gap-2">
+        <input type="text" id="couponCode" placeholder="Enter coupon code" class="flex-1 bg-gray-900 text-white rounded-lg px-3 py-2 text-sm">
+        <button onclick="applyCoupon()" class="bg-purple-600 text-white px-4 py-2 rounded-lg">Apply</button>
+      </div>
+      <div id="couponApplied" class="hidden text-green-400 text-sm mt-2"></div>
+    </div>
+    
+    <!-- Order Summary -->
+    <div class="post-card p-3 mb-4">
+      <h3 class="font-bold mb-3">Order Summary</h3>
+      <div class="space-y-2">
+        <div class="flex justify-between">
+          <span class="text-gray-400">Subtotal</span>
+          <span id="cartSubtotal">₹0</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-400">Discount</span>
+          <span id="cartDiscount" class="text-green-400">-₹0</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-400">Platform Fee</span>
+          <span>₹99</span>
+        </div>
+        <div class="border-t border-gray-800 pt-2">
+          <div class="flex justify-between font-bold text-lg">
+            <span>Total</span>
+            <span id="cartTotal">₹0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Checkout Buttons -->
+    <div class="flex gap-3">
+      <button onclick="clearCart()" class="flex-1 bg-gray-800 py-3 rounded-lg font-bold">
+        Clear Cart
+      </button>
+      <button onclick="checkout()" class="flex-1 bg-gradient-to-r from-purple-600 to-pink-500 py-3 rounded-lg font-bold">
+        Checkout (₹<span id="checkoutTotal">0</span>)
+      </button>
+    </div>
+    
+    <!-- Payment Methods -->
+    <div class="mt-4 text-center">
+      <p class="text-gray-400 text-sm mb-2">We Accept</p>
+      <div class="flex justify-center gap-4">
+        <i class="fab fa-cc-visa text-2xl text-blue-400"></i>
+        <i class="fab fa-cc-mastercard text-2xl text-red-400"></i>
+        <i class="fab fa-cc-paypal text-2xl text-blue-500"></i>
+        <i class="fab fa-google-pay text-2xl text-green-400"></i>
+        <i class="fab fa-cc-amazon-pay text-2xl text-yellow-400"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Wishlist Modal -->
+<div id="wishlistModal" class="modal" onclick="closeWishlist()">
+  <div class="post-card w-[95%] sm:w-[90%] md:w-3/4 lg:w-1/2 p-4 m-4 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <button onclick="closeWishlist()" class="float-right text-xl">&times;</button>
+    
+    <h2 class="font-bold text-xl mb-4"><i class="fas fa-heart mr-2"></i> Your Wishlist</h2>
+    
+    <div id="wishlistItems" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- Wishlist items will be loaded here -->
+    </div>
+    
+    <div class="text-center mt-6">
+      <button onclick="clearWishlist()" class="bg-gray-800 hover:bg-gray-700 py-2 px-6 rounded-lg font-bold">
+        Clear Wishlist
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Order History Modal -->
+<div id="ordersModal" class="modal" onclick="closeOrders()">
+  <div class="post-card w-[95%] sm:w-[90%] md:w-3/4 lg:w-1/2 p-4 m-4 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <button onclick="closeOrders()" class="float-right text-xl">&times;</button>
+    
+    <h2 class="font-bold text-xl mb-4"><i class="fas fa-history mr-2"></i> Order History</h2>
+    
+    <div id="ordersList" class="space-y-3">
+      <!-- Orders will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- Profile Modal -->
+<div id="profileModal" class="modal" onclick="closeProfile()">
+  <div class="post-card w-[95%] sm:w-[90%] md:w-1/2 p-4 m-4 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <button onclick="closeProfile()" class="float-right text-xl">&times;</button>
+    
+    <h2 class="font-bold text-xl mb-4"><i class="fas fa-user-circle mr-2"></i> Your Profile</h2>
+    
+    <div class="text-center mb-6">
+      <div class="w-24 h-24 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 mx-auto flex items-center justify-center mb-3">
+        <i class="fas fa-user text-3xl text-white"></i>
+      </div>
+      <h3 class="font-bold text-lg">Gamer Pro</h3>
+      <p class="text-gray-400 text-sm">gamer@example.com</p>
+      <div class="flex justify-center gap-2 mt-2">
+        <span class="bg-purple-900 text-purple-300 text-xs px-2 py-1 rounded-full">Premium Member</span>
+        <span class="bg-green-900 text-green-300 text-xs px-2 py-1 rounded-full">₹5,420 Balance</span>
+      </div>
+    </div>
+    
+    <div class="space-y-3 mb-6">
+      <div class="post-card p-3">
+        <h3 class="font-bold mb-2">Account Stats</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="text-center p-2">
+            <div class="text-2xl font-bold text-purple-400" id="profileOrders">${orders.length}</div>
+            <div class="text-gray-400 text-sm">Orders</div>
+          </div>
+          <div class="text-center p-2">
+            <div class="text-2xl font-bold text-pink-400" id="profileWishlist">${wishlist.length}</div>
+            <div class="text-gray-400 text-sm">Wishlist</div>
+          </div>
+          <div class="text-center p-2">
+            <div class="text-2xl font-bold text-green-400" id="profileSpent">₹${calculateTotalSpent()}</div>
+            <div class="text-gray-400 text-sm">Total Spent</div>
+          </div>
+          <div class="text-center p-2">
+            <div class="text-2xl font-bold text-blue-400">${games.length}</div>
+            <div class="text-gray-400 text-sm">Games Owned</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="space-y-2">
+      <button onclick="openOrders()" class="w-full bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 rounded-lg flex items-center justify-between px-4">
+        <span class="flex items-center gap-2">
+          <i class="fas fa-history"></i> Order History
+        </span>
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      
+      <button onclick="openWishlist()" class="w-full bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 rounded-lg flex items-center justify-between px-4">
+        <span class="flex items-center gap-2">
+          <i class="fas fa-heart"></i> My Wishlist
+        </span>
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      
+      <button onclick="showToast('Settings would open here', 'info')" class="w-full bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 rounded-lg flex items-center justify-between px-4">
+        <span class="flex items-center gap-2">
+          <i class="fas fa-cog"></i> Settings
+        </span>
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      
+      <button onclick="logout()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg">
+        Logout
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="toastContainer"></div>
+
+<!-- Floating Action Buttons -->
+<div class="fixed bottom-6 right-6 flex flex-col gap-4 z-40">
+  <button id="fabCart" class="w-14 h-14 rounded-full instagram-gradient text-white flex items-center justify-center floating-btn relative" onclick="openCart()">
+    <i class="fas fa-shopping-cart text-xl"></i>
+    <span id="fabCartCount" class="absolute -top-1 -right-1 bg-green-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+  </button>
+  
+  <button class="w-14 h-14 rounded-full bg-green-600 text-white flex items-center justify-center floating-btn" onclick="whatsappSupport()">
+    <i class="fab fa-whatsapp text-xl"></i>
+  </button>
+</div>
+
+<!-- Bottom Tab Navigation (Mobile) -->
+<div class="fixed bottom-0 left-0 right-0 bg-black border-t border-gray-800 flex justify-around py-3 z-30 md:hidden">
+  <button class="flex flex-col items-center" onclick="showTab('games')">
+    <i class="fas fa-gamepad text-xl"></i>
+    <span class="text-xs mt-1">Games</span>
+  </button>
+  
+  <button class="flex flex-col items-center" onclick="openWishlist()">
+    <i class="far fa-heart text-xl"></i>
+    <span class="text-xs mt-1">Wishlist</span>
+  </button>
+  
+  <button class="flex flex-col items-center relative" onclick="openCart()">
+    <i class="fas fa-shopping-cart text-xl"></i>
+    <span class="text-xs mt-1">Cart</span>
+    <span id="mobileCartCount" class="absolute -top-1 right-3 bg-green-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+  </button>
+  
+  <button class="flex flex-col items-center" onclick="openUserProfile()">
+    <i class="fas fa-user-circle text-xl"></i>
+    <span class="text-xs mt-1">Profile</span>
+  </button>
+</div>
+
+<script>
+// ========== GAME DATA ==========
+const gameGenres = ["Action", "Adventure", "RPG", "Shooter", "Strategy", "Sports", "Racing", "Simulation", "Horror", "Indie"];
+const platforms = ["Steam", "Epic", "Ubisoft", "BattleNet", "Origin", "GOG", "Microsoft", "PlayStation", "Xbox"];
+
+const games = [
+  {id:1, title:"Cyber Strike", price:2999, originalPrice:3999, platform:"Steam", 
+   img:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400", 
+   desc:"Cyber open world action game with futuristic combat and immersive storyline.", 
+   rating:4.5, reviews:128, release:"2023", genre:"Action", players:"Single-player",
+   minReq:"Windows 10, i5-4460, 8GB RAM, GTX 960, 50GB",
+   recReq:"Windows 11, i7-7700, 16GB RAM, RTX 2060, 100GB",
+   badges:["trending", "discount"]},
+  
+  {id:2, title:"Fantasy Quest", price:1999, originalPrice:2499, platform:"Epic", 
+   img:"https://images.unsplash.com/photo-1534423861386-85a16f5d13fd?w=400", 
+   desc:"Magic RPG adventure in a mystical world with dragons and wizards.", 
+   rating:4.2, reviews:89, release:"2022", genre:"RPG", players:"Multiplayer",
+   minReq:"Windows 10, i3-8100, 8GB RAM, GTX 1050, 40GB",
+   recReq:"Windows 10, i5-9400, 12GB RAM, GTX 1660, 60GB",
+   badges:["new"]},
+  
+  {id:3, title:"Speed Racers", price:2499, originalPrice:2999, platform:"Steam", 
+   img:"https://images.unsplash.com/photo-1533237264987-ae43347ae3c6?w=400", 
+   desc:"High speed racing with realistic physics and extensive car customization.", 
+   rating:4.7, reviews:256, release:"2024", genre:"Racing", players:"Multiplayer",
+   minReq:"Windows 10, i5-7600, 8GB RAM, GTX 1060, 60GB",
+   recReq:"Windows 11, i7-10700, 16GB RAM, RTX 3060, 80GB",
+   badges:["hot"]},
+  
+  {id:4, title:"Battle Arena", price:0, platform:"Ubisoft", 
+   img:"https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400", 
+   desc:"Free battle royale with 100 players, multiple maps, and seasonal content.", 
+   rating:3.9, reviews:512, release:"2021", genre:"Shooter", players:"Online Multiplayer",
+   minReq:"Windows 10, i3-6100, 6GB RAM, GTX 750 Ti, 30GB",
+   recReq:"Windows 10, i5-7400, 8GB RAM, GTX 1060, 50GB",
+   badges:["free"]},
+  
+  {id:5, title:"War Zone", price:3499, platform:"BattleNet", 
+   img:"https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=400", 
+   desc:"Intense war shooter with realistic combat mechanics and team-based gameplay.", 
+   rating:4.8, reviews:189, release:"2023", genre:"Shooter", players:"Online Multiplayer",
+   minReq:"Windows 10, i5-6600, 8GB RAM, GTX 970, 70GB",
+   recReq:"Windows 11, i7-9700, 16GB RAM, RTX 2070, 120GB",
+   badges:["trending"]},
+  
+  {id:6, title:"Space Odyssey", price:3999, originalPrice:4999, platform:"Steam", 
+   img:"https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?w=400", 
+   desc:"Explore the galaxy in this epic space adventure with base building and trading.", 
+   rating:4.6, reviews:167, release:"2024", genre:"Adventure", players:"Single-player",
+   minReq:"Windows 10, i5-8400, 12GB RAM, GTX 1070, 80GB",
+   recReq:"Windows 11, i7-11700, 16GB RAM, RTX 3070, 150GB",
+   badges:["discount", "new"]},
+  
+  {id:7, title:"Football Pro", price:1799, platform:"Epic", 
+   img:"https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=400", 
+   desc:"Realistic football simulation with all major leagues and career mode.", 
+   rating:4.3, reviews:203, release:"2023", genre:"Sports", players:"Multiplayer",
+   minReq:"Windows 10, i3-8100, 8GB RAM, GTX 1050, 50GB",
+   recReq:"Windows 10, i5-10400, 12GB RAM, GTX 1660 Super, 70GB",
+   badges:[]},
+  
+  {id:8, title:"Mystic World", price:0, platform:"Ubisoft", 
+   img:"https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=400", 
+   desc:"Free fantasy adventure with magical creatures, quests, and character progression.", 
+   rating:3.8, reviews:94, release:"2022", genre:"Adventure", players:"Single-player",
+   minReq:"Windows 10, i3-7100, 4GB RAM, GTX 750, 25GB",
+   recReq:"Windows 10, i5-8400, 8GB RAM, GTX 1060, 40GB",
+   badges:["free"]}
+];
+
+const upcomingGames = [
+  {id:9, title:"GTA VI", price:4999, platform:"Rockstar", img:"https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400"},
+  {id:10, title:"Cyberpunk 2078", price:3999, platform:"Steam", img:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400"},
+  {id:11, title:"Racing Pro 2025", price:3499, platform:"Steam", img:"https://images.unsplash.com/photo-1533237264987-ae43347ae3c6?w=400"},
+  {id:12, title:"Battlefield 7", price:4599, platform:"Origin", img:"https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400"},
+  {id:13, title:"Elden Ring II", price:4299, platform:"Steam", img:"https://images.unsplash.com/photo-1511376777868-611b54f68947?w=400"}
+];
+
+// ========== STATE MANAGEMENT ==========
+let currentPlatform = "All";
+let currentGame = null;
+let cart = JSON.parse(localStorage.getItem('brahmastra_cart')) || [];
+let wishlist = JSON.parse(localStorage.getItem('brahmastra_wishlist')) || [1, 3];
+let orders = JSON.parse(localStorage.getItem('brahmastra_orders')) || [];
+let appliedCoupon = null;
+let currentPage = 1;
+const gamesPerPage = 8;
+let listView = false;
+
+// ========== INITIALIZATION ==========
+function init() {
+  renderStories();
+  renderUpcoming();
+  renderGames();
+  updateCartCount();
+  updateWishlistCount();
+  
+  // Event Listeners - FIXED
+  document.getElementById('wishlistBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    openWishlist();
+  });
+  
+  document.getElementById('cartBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    openCart();
+  });
+  
+  document.getElementById('userBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    openUserProfile();
+  });
+  
+  document.getElementById('mobileSearchBtn').addEventListener('click', openMobileSearch);
+  document.getElementById('searchInput').addEventListener('input', handleSearch);
+  document.getElementById('mobileSearchInput').addEventListener('input', handleMobileSearch);
+  
+  // Setup tabs
+  setupTabs();
+  
+  // Load orders if any
+  if (orders.length === 0) {
+    generateSampleOrders();
+  }
+  
+  // Show welcome toast
+  setTimeout(() => {
+    showToast('🎮 Welcome to Brahmastra Game Store!', 'success');
+  }, 1000);
+}
+
+// ========== RENDER FUNCTIONS ==========
+function renderStories() {
+  const container = document.getElementById('storiesContainer');
+  const storyGames = [...upcomingGames.slice(0, 4), ...games.slice(0, 2)];
+  
+  container.innerHTML = storyGames.map(game => `
+    <div class="flex flex-col items-center flex-shrink-0">
+      <div class="story-ring">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 flex items-center justify-center overflow-hidden">
+          <img src="${game.img}" class="w-full h-full object-cover" alt="${game.title}">
+        </div>
+      </div>
+      <p class="text-xs mt-1 truncate max-w-[70px]">${game.title}</p>
+    </div>
+  `).join('');
+}
+
+function renderUpcoming() {
+  const track = document.getElementById('upcomingTrack');
+  const loop = [...upcomingGames, ...upcomingGames];
+  
+  track.innerHTML = loop.map(game => `
+    <div class="post-card flex-shrink-0 w-48 cursor-pointer" onclick="openUpcomingGame(${game.id})">
+      <div class="relative h-32 rounded-t-lg overflow-hidden">
+        <img src="${game.img}" class="w-full h-full object-cover" alt="${game.title}">
+        <div class="platform-tag">COMING SOON</div>
+      </div>
+      <div class="p-3">
+        <h3 class="font-bold text-sm">${game.title}</h3>
+        <div class="flex justify-between items-center mt-2">
+          <span class="text-green-400 font-bold">₹${game.price}</span>
+          <button class="text-xs bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded">
+            Notify Me
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderGames(filteredGames = games) {
+  const feed = document.getElementById('gamesFeed');
+  const loading = document.getElementById('loadingSkeleton');
+  const gameCount = document.getElementById('gameCount');
+  
+  // Show loading skeleton
+  feed.innerHTML = '';
+  loading.classList.remove('hidden');
+  
+  // Calculate pagination
+  const startIndex = (currentPage - 1) * gamesPerPage;
+  const endIndex = startIndex + gamesPerPage;
+  const gamesToShow = filteredGames.slice(0, endIndex);
+  
+  // Hide loading after delay
+  setTimeout(() => {
+    loading.classList.add('hidden');
+    
+    if (listView) {
+      feed.innerHTML = gamesToShow.map(game => createGameListItem(game)).join('');
+    } else {
+      feed.innerHTML = gamesToShow.map(game => createGameCard(game)).join('');
+    }
+    
+    gameCount.textContent = `${gamesToShow.length} of ${filteredGames.length} games`;
+    
+    // Show/hide load more button
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    if (endIndex >= filteredGames.length) {
+      loadMoreBtn.classList.add('hidden');
+    } else {
+      loadMoreBtn.classList.remove('hidden');
+    }
+  }, 500);
+}
+
+function createGameCard(game) {
+  const isInWishlist = wishlist.includes(game.id);
+  const discount = game.originalPrice ? Math.round(((game.originalPrice - game.price) / game.originalPrice) * 100) : 0;
+  
+  return `
+    <div class="game-card feed-item post-card">
+      <div class="relative h-48 rounded-t-lg overflow-hidden cursor-pointer" onclick="openGame(${game.id})">
+        <img src="${game.img}" class="w-full h-full object-cover" alt="${game.title}">
+        ${game.badges.includes('discount') && discount > 0 ? `
+          <div class="discount-badge">-${discount}%</div>
+        ` : ''}
+        ${game.badges.includes('free') ? `
+          <div class="discount-badge">FREE</div>
+        ` : ''}
+        <div class="platform-tag">${game.platform}</div>
+        <div class="wishlist-btn ${isInWishlist ? 'active' : ''}" onclick="toggleWishlist(${game.id}, event)">
+          <i class="${isInWishlist ? 'fas' : 'far'} fa-heart"></i>
+        </div>
+      </div>
+      <div class="p-3">
+        <h3 class="font-bold truncate cursor-pointer" onclick="openGame(${game.id})">${game.title}</h3>
+        <div class="flex items-center gap-1 mt-1">
+          ${getStars(game.rating)}
+          <span class="text-gray-400 text-xs">${game.rating}</span>
+          <span class="text-gray-500 text-xs">(${game.reviews})</span>
+        </div>
+        <div class="flex items-center justify-between mt-2">
+          <div>
+            ${game.originalPrice ? `
+              <div class="flex items-center gap-2">
+                <span class="text-green-400 font-bold">₹${game.price}</span>
+                <span class="text-gray-500 text-sm line-through">₹${game.originalPrice}</span>
+              </div>
+            ` : `
+              <span class="text-green-400 font-bold">${game.price === 0 ? 'FREE' : '₹' + game.price}</span>
+            `}
+          </div>
+          <div class="flex gap-1">
+            ${game.badges.includes('trending') ? '<span class="trending-badge text-xs px-2 py-1 rounded-full">🔥</span>' : ''}
+            ${game.badges.includes('hot') ? '<span class="hot-badge text-xs px-2 py-1 rounded-full">HOT</span>' : ''}
+            ${game.badges.includes('new') ? '<span class="new-badge text-xs px-2 py-1 rounded-full">NEW</span>' : ''}
+          </div>
+        </div>
+        <button onclick="addToCart(${game.id}, event)" class="w-full bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white text-sm font-bold py-2 rounded-lg mt-3">
+          Add to Cart
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function createGameListItem(game) {
+  const isInWishlist = wishlist.includes(game.id);
+  
+  return `
+    <div class="post-card flex gap-3 p-3">
+      <img src="${game.img}" class="w-24 h-24 object-cover rounded-lg cursor-pointer" onclick="openGame(${game.id})">
+      <div class="flex-1">
+        <h3 class="font-bold cursor-pointer" onclick="openGame(${game.id})">${game.title}</h3>
+        <div class="flex items-center gap-2 mt-1">
+          <span class="text-xs bg-gray-800 px-2 py-1 rounded">${game.platform}</span>
+          ${getStars(game.rating)}
+        </div>
+        <p class="text-gray-400 text-sm mt-2 line-clamp-2">${game.desc}</p>
+        <div class="flex items-center justify-between mt-2">
+          <span class="text-green-400 font-bold">${game.price === 0 ? 'FREE' : '₹' + game.price}</span>
+          <div class="flex gap-2">
+            <button onclick="toggleWishlist(${game.id}, event)" class="p-2 rounded-full bg-gray-800">
+              <i class="${isInWishlist ? 'fas' : 'far'} fa-heart"></i>
+            </button>
+            <button onclick="addToCart(${game.id}, event)" class="bg-purple-600 text-white px-3 py-1 rounded-lg text-sm">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ========== GAME FUNCTIONS ==========
+function openGame(id) {
+  const game = games.find(g => g.id === id) || upcomingGames.find(g => g.id === id);
+  if (!game) return;
+  
+  currentGame = game;
+  
+  // Populate modal
+  document.getElementById('modalTitle').textContent = game.title;
+  document.getElementById('modalPlatform').textContent = game.platform || 'Multiple';
+  document.getElementById('modalImage').src = game.img;
+  document.getElementById('modalDesc').textContent = game.desc;
+  document.getElementById('modalRating').innerHTML = `${game.rating}/5 ${getStars(game.rating)} (${game.reviews} reviews)`;
+  document.getElementById('modalRelease').textContent = game.release || '2024';
+  document.getElementById('modalGenre').textContent = game.genre || 'Action';
+  document.getElementById('modalPlayers').textContent = game.players || 'Single-player';
+  
+  // Price
+  const priceElement = document.getElementById('modalPrice');
+  if (game.price === 0) {
+    priceElement.textContent = 'FREE';
+    priceElement.className = 'absolute bottom-4 right-4 bg-green-500 text-white font-bold px-4 py-2 rounded-lg';
+  } else if (game.originalPrice) {
+    const discount = Math.round(((game.originalPrice - game.price) / game.originalPrice) * 100);
+    priceElement.innerHTML = `
+      <div class="text-right">
+        <div class="text-lg">₹${game.price}</div>
+        <div class="text-xs line-through">₹${game.originalPrice}</div>
+        <div class="text-xs">-${discount}%</div>
+      </div>
+    `;
+  } else {
+    priceElement.textContent = `₹${game.price}`;
+  }
+  
+  // Badges
+  const badgesContainer = document.getElementById('modalBadges');
+  badgesContainer.innerHTML = '';
+  if (game.badges) {
+    game.badges.forEach(badge => {
+      if (badge === 'trending') {
+        badgesContainer.innerHTML += '<span class="trending-badge text-xs px-2 py-1 rounded-full">🔥 Trending</span>';
+      } else if (badge === 'hot') {
+        badgesContainer.innerHTML += '<span class="hot-badge text-xs px-2 py-1 rounded-full">HOT</span>';
+      } else if (badge === 'new') {
+        badgesContainer.innerHTML += '<span class="new-badge text-xs px-2 py-1 rounded-full">NEW</span>';
+      } else if (badge === 'free') {
+        badgesContainer.innerHTML += '<span class="bg-green-600 text-white text-xs px-2 py-1 rounded-full">FREE</span>';
+      }
+    });
+  }
+  
+  // Requirements
+  if (game.minReq) {
+    document.getElementById('minRequirements').textContent = game.minReq;
+    document.getElementById('recRequirements').textContent = game.recReq || game.minReq;
+  }
+  
+  // Wishlist button
+  const wishlistBtn = document.getElementById('modalWishlist');
+  if (wishlist.includes(game.id)) {
+    wishlistBtn.innerHTML = '<i class="fas fa-heart"></i>';
+    wishlistBtn.classList.add('bg-pink-600');
+  } else {
+    wishlistBtn.innerHTML = '<i class="far fa-heart"></i>';
+    wishlistBtn.classList.remove('bg-pink-600');
+  }
+  
+  // Reviews
+  renderGameReviews(game.id);
+  
+  // Show modal
+  document.getElementById('gameModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function openUpcomingGame(id) {
+  const game = upcomingGames.find(g => g.id === id);
+  if (game) {
+    showToast(`"${game.title}" is coming soon! We'll notify you when it's available.`, 'info');
+  }
+}
+
+function closeModal() {
+  document.getElementById('gameModal').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function toggleRequirements() {
+  const requirements = document.getElementById('requirements');
+  const arrow = document.getElementById('reqArrow');
+  requirements.classList.toggle('hidden');
+  arrow.classList.toggle('fa-chevron-down');
+  arrow.classList.toggle('fa-chevron-up');
+}
+
+function toggleReviews() {
+  const reviews = document.getElementById('reviewsSection');
+  const arrow = document.getElementById('reviewArrow');
+  reviews.classList.toggle('hidden');
+  arrow.classList.toggle('fa-chevron-down');
+  arrow.classList.toggle('fa-chevron-up');
+}
+
+function renderGameReviews(gameId) {
+  const reviewsList = document.getElementById('reviewsList');
+  // Sample reviews
+  const reviews = [
+    {user: "GamerPro", rating: 5, text: "Amazing game! Graphics are stunning and gameplay is smooth.", date: "2 days ago"},
+    {user: "CyberFan", rating: 4, text: "Great game but needs more multiplayer modes.", date: "1 week ago"},
+    {user: "ReviewMaster", rating: 3, text: "Good concept but too many bugs. Wait for patches.", date: "2 weeks ago"}
+  ];
+  
+  reviewsList.innerHTML = reviews.map(review => `
+    <div class="border-b border-gray-800 pb-3 mb-3">
+      <div class="flex justify-between items-center">
+        <span class="font-bold">${review.user}</span>
+        <span class="text-gray-400 text-sm">${review.date}</span>
+      </div>
+      <div class="flex items-center gap-1 my-1">
+        ${getStars(review.rating)}
+      </div>
+      <p class="text-gray-300 text-sm">${review.text}</p>
+    </div>
+  `).join('');
+}
+
+function submitReview() {
+  const text = document.getElementById('reviewText').value;
+  if (!text.trim()) {
+    showToast('Please write a review first!', 'error');
+    return;
+  }
+  
+  showToast('Review submitted successfully!', 'success');
+  document.getElementById('reviewText').value = '';
+}
+
+// ========== WISHLIST FUNCTIONS ==========
+function toggleWishlist(gameId, event = null) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  
+  const index = wishlist.indexOf(gameId);
+  if (index === -1) {
+    wishlist.push(gameId);
+    showToast('Added to wishlist! ❤️', 'success');
+  } else {
+    wishlist.splice(index, 1);
+    showToast('Removed from wishlist', 'info');
+  }
+  
+  localStorage.setItem('brahmastra_wishlist', JSON.stringify(wishlist));
+  updateWishlistCount();
+  renderGames();
+}
+
+function updateWishlistCount() {
+  const count = wishlist.length;
+  document.getElementById('wishlistCount').textContent = count;
+}
+
+function openWishlist() {
+  const modal = document.getElementById('wishlistModal');
+  const itemsContainer = document.getElementById('wishlistItems');
+  
+  const wishlistGames = games.filter(g => wishlist.includes(g.id));
+  
+  if (wishlistGames.length === 0) {
+    itemsContainer.innerHTML = `
+      <div class="col-span-2 text-center py-10">
+        <i class="far fa-heart text-4xl text-gray-600 mb-3"></i>
+        <p class="text-gray-400">Your wishlist is empty</p>
+        <p class="text-gray-500 text-sm mt-2">Add games you like to your wishlist!</p>
+      </div>
+    `;
+  } else {
+    itemsContainer.innerHTML = wishlistGames.map(game => `
+      <div class="post-card p-3">
+        <img src="${game.img}" class="w-full h-32 object-cover rounded-lg mb-2 cursor-pointer" onclick="openGame(${game.id})">
+        <h3 class="font-bold truncate cursor-pointer" onclick="openGame(${game.id})">${game.title}</h3>
+        <div class="flex items-center justify-between mt-2">
+          <span class="text-green-400 font-bold">${game.price === 0 ? 'FREE' : '₹' + game.price}</span>
+          <div class="flex gap-2">
+            <button onclick="openGame(${game.id})" class="bg-purple-600 hover:bg-purple-700 text-white text-xs px-2 py-1 rounded">
+              View
+            </button>
+            <button onclick="toggleWishlist(${game.id})" class="bg-gray-800 hover:bg-gray-700 text-white text-xs px-2 py-1 rounded">
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeWishlist() {
+  document.getElementById('wishlistModal').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function clearWishlist() {
+  if (wishlist.length === 0) return;
+  
+  if (confirm('Clear your entire wishlist?')) {
+    wishlist = [];
+    localStorage.setItem('brahmastra_wishlist', JSON.stringify(wishlist));
+    updateWishlistCount();
+    closeWishlist();
+    renderGames();
+    showToast('Wishlist cleared!', 'info');
+  }
+}
+
+// ========== CART FUNCTIONS ==========
+function addToCart(gameId, event = null) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  
+  const game = games.find(g => g.id === gameId);
+  if (!game) return;
+  
+  const existingItem = cart.find(item => item.id === gameId);
+  if (existingItem) {
+    existingItem.quantity += 1;
+    showToast(`Increased quantity of "${game.title}"`, 'info');
+  } else {
+    cart.push({...game, quantity: 1});
+    showToast(`"${game.title}" added to cart! 🛒`, 'success');
+  }
+  
+  localStorage.setItem('brahmastra_cart', JSON.stringify(cart));
+  updateCartCount();
+  renderGames();
+  
+  // Cart animation
+  const fabCart = document.getElementById('fabCart');
+  fabCart.classList.add('cart-animation');
+  setTimeout(() => fabCart.classList.remove('cart-animation'), 500);
+}
+
+function updateCartCount() {
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('fabCartCount').textContent = count;
+  document.getElementById('mobileCartCount').textContent = count;
+  document.getElementById('checkoutTotal').textContent = calculateCartTotal();
+}
+
+function openCart() {
+  const modal = document.getElementById('cartModal');
+  renderCart();
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCart() {
+  document.getElementById('cartModal').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function renderCart() {
+  const itemsContainer = document.getElementById('cartItems');
+  const subtotalElement = document.getElementById('cartSubtotal');
+  const discountElement = document.getElementById('cartDiscount');
+  const totalElement = document.getElementById('cartTotal');
+  
+  if (cart.length === 0) {
+    itemsContainer.innerHTML = `
+      <div class="text-center py-10">
+        <i class="fas fa-shopping-cart text-4xl text-gray-600 mb-3"></i>
+        <p class="text-gray-400">Your cart is empty</p>
+        <p class="text-gray-500 text-sm mt-2">Add some games to get started!</p>
+        <button onclick="closeCart()" class="mt-4 bg-purple-600 text-white px-4 py-2 rounded-lg">
+          Browse Games
+        </button>
+      </div>
+    `;
+    
+    subtotalElement.textContent = '₹0';
+    discountElement.textContent = '-₹0';
+    totalElement.textContent = '₹99';
+    return;
+  }
+  
+  itemsContainer.innerHTML = cart.map((item, index) => {
+    const itemTotal = item.price * item.quantity;
+    return `
+      <div class="post-card p-3">
+        <div class="flex gap-3">
+          <img src="${item.img}" class="w-20 h-20 object-cover rounded-lg cursor-pointer" onclick="openGame(${item.id})">
+          <div class="flex-1">
+            <h3 class="font-bold cursor-pointer" onclick="openGame(${item.id})">${item.title}</h3>
+            <p class="text-gray-400 text-sm">${item.platform}</p>
+            <div class="flex items-center justify-between mt-2">
+              <div class="flex items-center gap-2">
+                <button onclick="updateCartQuantity(${index}, -1)" class="w-8 h-8 bg-gray-800 rounded flex items-center justify-center hover:bg-gray-700">-</button>
+                <span class="w-10 text-center">${item.quantity}</span>
+                <button onclick="updateCartQuantity(${index}, 1)" class="w-8 h-8 bg-gray-800 rounded flex items-center justify-center hover:bg-gray-700">+</button>
+              </div>
+              <div class="text-right">
+                <div class="text-green-400 font-bold">₹${itemTotal}</div>
+                <div class="text-gray-500 text-sm">₹${item.price} each</div>
+              </div>
+            </div>
+            <button onclick="removeFromCart(${index})" class="mt-2 text-red-400 hover:text-red-300 text-sm flex items-center gap-1">
+              <i class="fas fa-trash"></i> Remove
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  updateCartSummary();
+}
+
+function updateCartQuantity(index, change) {
+  cart[index].quantity += change;
+  
+  if (cart[index].quantity < 1) {
+    cart.splice(index, 1);
+    showToast('Item removed from cart', 'info');
+  } else {
+    showToast(`Quantity updated to ${cart[index].quantity}`, 'info');
+  }
+  
+  localStorage.setItem('brahmastra_cart', JSON.stringify(cart));
+  updateCartCount();
+  renderCart();
+}
+
+function removeFromCart(index) {
+  const gameTitle = cart[index].title;
+  cart.splice(index, 1);
+  localStorage.setItem('brahmastra_cart', JSON.stringify(cart));
+  updateCartCount();
+  renderCart();
+  showToast(`"${gameTitle}" removed from cart`, 'info');
+}
+
+function clearCart() {
+  if (cart.length === 0) return;
+  
+  if (confirm('Clear your entire cart?')) {
+    cart = [];
+    localStorage.setItem('brahmastra_cart', JSON.stringify(cart));
+    updateCartCount();
+    renderCart();
+    showToast('Cart cleared!', 'info');
+  }
+}
+
+function updateCartSummary() {
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const discount = appliedCoupon ? calculateDiscount(subtotal) : 0;
+  const total = subtotal - discount + 99; // Add platform fee
+  
+  document.getElementById('cartSubtotal').textContent = `₹${subtotal}`;
+  document.getElementById('cartDiscount').textContent = `-₹${discount}`;
+  document.getElementById('cartTotal').textContent = `₹${total}`;
+  document.getElementById('checkoutTotal').textContent = total;
+}
+
+function calculateCartTotal() {
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const discount = appliedCoupon ? calculateDiscount(subtotal) : 0;
+  return subtotal - discount + 99;
+}
+
+// ========== PROFILE FUNCTIONS ==========
+function openUserProfile() {
+  const modal = document.getElementById('profileModal');
+  
+  // Update stats
+  document.getElementById('profileOrders').textContent = orders.length;
+  document.getElementById('profileWishlist').textContent = wishlist.length;
+  document.getElementById('profileSpent').textContent = `₹${calculateTotalSpent()}`;
+  
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProfile() {
+  document.getElementById('profileModal').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function calculateTotalSpent() {
+  return orders.reduce((total, order) => total + order.total, 0);
+}
+
+function logout() {
+  if (confirm('Are you sure you want to logout?')) {
+    showToast('Logged out successfully!', 'success');
+    closeProfile();
+    setTimeout(() => {
+      // In a real app, you would redirect to login page
+      window.location.reload();
+    }, 1500);
+  }
+}
+
+// ========== COUPON FUNCTIONS ==========
+function copyCouponCode() {
+  navigator.clipboard.writeText('BRAHMA20');
+  showToast('Coupon code copied!', 'success');
+}
+
+function toggleCouponInput() {
+  document.getElementById('couponInput').classList.toggle('hidden');
+}
+
+function applyCoupon() {
+  const code = document.getElementById('couponCode').value.toUpperCase();
+  const validCoupons = {
+    'BRAHMA20': {discount: 20, minAmount: 1999},
+    'GAMER10': {discount: 10, minAmount: 999},
+    'WELCOME25': {discount: 25, minAmount: 2999}
+  };
+  
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  
+  if (validCoupons[code]) {
+    const coupon = validCoupons[code];
+    if (subtotal >= coupon.minAmount) {
+      appliedCoupon = coupon;
+      document.getElementById('couponApplied').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span>Coupon applied: ${code} (-${coupon.discount}%)</span>
+          <button onclick="removeCoupon()" class="text-red-400">Remove</button>
+        </div>
+      `;
+      document.getElementById('couponApplied').classList.remove('hidden');
+      document.getElementById('couponInput').classList.add('hidden');
+      updateCartSummary();
+      showToast(`Coupon applied! You saved ${coupon.discount}%`, 'success');
+    } else {
+      showToast(`Minimum order amount ₹${coupon.minAmount} required`, 'error');
+    }
+  } else {
+    showToast('Invalid coupon code', 'error');
+  }
+}
+
+function removeCoupon() {
+  appliedCoupon = null;
+  document.getElementById('couponApplied').classList.add('hidden');
+  document.getElementById('couponCode').value = '';
+  updateCartSummary();
+  showToast('Coupon removed', 'info');
+}
+
+function calculateDiscount(subtotal) {
+  if (!appliedCoupon) return 0;
+  return Math.round(subtotal * (appliedCoupon.discount / 100));
+}
+
+// ========== CHECKOUT & ORDERS ==========
+function buyNow(game) {
+  addToCart(game.id);
+  setTimeout(() => {
+    closeModal();
+    openCart();
+  }, 500);
+}
+
+function checkout() {
+  if (cart.length === 0) {
+    showToast('Your cart is empty!', 'error');
+    return;
+  }
+  
+  const orderId = 'ORD' + Date.now().toString().slice(-8);
+  const order = {
+    id: orderId,
+    date: new Date().toISOString(),
+    items: [...cart],
+    subtotal: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+    discount: appliedCoupon ? calculateDiscount(cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)) : 0,
+    total: calculateCartTotal(),
+    status: 'pending'
+  };
+  
+  orders.unshift(order);
+  localStorage.setItem('brahmastra_orders', JSON.stringify(orders));
+  
+  // Clear cart
+  cart = [];
+  appliedCoupon = null;
+  localStorage.setItem('brahmastra_cart', JSON.stringify(cart));
+  updateCartCount();
+  
+  // Show success
+  closeCart();
+  showToast(`Order #${orderId} placed successfully! ✅`, 'success');
+  
+  // Send WhatsApp message
+  const message = createOrderMessage(order);
+  window.open(`https://wa.me/919313339081?text=${encodeURIComponent(message)}`, '_blank');
+}
+
+function createOrderMessage(order) {
+  let message = `New Order #${order.id}\n\n`;
+  message += `Date: ${new Date(order.date).toLocaleDateString()}\n`;
+  message += `Total: ₹${order.total}\n\n`;
+  message += "Items:\n";
+  
+  order.items.forEach(item => {
+    message += `• ${item.title} (${item.platform}) - ₹${item.price} x ${item.quantity}\n`;
+  });
+  
+  message += `\nSubtotal: ₹${order.subtotal}`;
+  if (order.discount > 0) {
+    message += `\nDiscount: -₹${order.discount}`;
+  }
+  message += `\nPlatform Fee: ₹99`;
+  message += `\nTotal: ₹${order.total}`;
+  message += `\n\nPlease process this order.`;
+  
+  return message;
+}
+
+function openOrders() {
+  const modal = document.getElementById('ordersModal');
+  const ordersList = document.getElementById('ordersList');
+  
+  if (orders.length === 0) {
+    ordersList.innerHTML = `
+      <div class="text-center py-10">
+        <i class="fas fa-history text-4xl text-gray-600 mb-3"></i>
+        <p class="text-gray-400">No orders yet</p>
+        <p class="text-gray-500 text-sm mt-2">Your order history will appear here</p>
+      </div>
+    `;
+  } else {
+    ordersList.innerHTML = orders.map(order => `
+      <div class="post-card p-3">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="font-bold">Order #${order.id}</h3>
+            <p class="text-gray-400 text-sm">${new Date(order.date).toLocaleDateString()}</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs ${
+            order.status === 'completed' ? 'bg-green-900 text-green-400' :
+            order.status === 'pending' ? 'bg-yellow-900 text-yellow-400' :
+            'bg-blue-900 text-blue-400'
+          }">
+            ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+          </span>
+        </div>
+        <div class="mt-2">
+          <p class="text-gray-400 text-sm">${order.items.length} item${order.items.length > 1 ? 's' : ''}</p>
+          <div class="flex justify-between items-center mt-2">
+            <span class="text-green-400 font-bold">₹${order.total}</span>
+            <button onclick="viewOrder('${order.id}')" class="text-purple-400 text-sm">View Details</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeOrders() {
+  document.getElementById('ordersModal').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function viewOrder(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if (order) {
+    alert(`Order Details:\n\nOrder ID: ${order.id}\nDate: ${new Date(order.date).toLocaleString()}\nStatus: ${order.status}\nTotal: ₹${order.total}\n\nItems:\n${order.items.map(item => `• ${item.title} x${item.quantity}`).join('\n')}`);
+  }
+}
+
+function generateSampleOrders() {
+  if (orders.length > 0) return;
+  
+  const sampleOrders = [
+    {
+      id: 'ORD' + Date.now().toString().slice(-8),
+      date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+      items: [games[0]],
+      subtotal: 2999,
+      discount: 300,
+      total: 2798,
+      status: 'completed'
+    },
+    {
+      id: 'ORD' + (Date.now() - 1000).toString().slice(-8),
+      date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+      items: [games[2], games[3]],
+      subtotal: 2499,
+      discount: 0,
+      total: 2598,
+      status: 'pending'
+    }
+  ];
+  
+  orders = sampleOrders;
+  localStorage.setItem('brahmastra_orders', JSON.stringify(orders));
+}
+
+// ========== FILTER & SORT FUNCTIONS ==========
+function filterPlatform(platform) {
+  currentPlatform = platform;
+  currentPage = 1;
+  
+  // Update active filter button
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+  
+  renderGames();
+}
+
+function sortByPrice(order) {
+  const sortedGames = [...games].sort((a, b) => {
+    return order === 'low' ? a.price - b.price : b.price - a.price;
+  });
+  
+  currentPage = 1;
+  renderGames(sortedGames);
+}
+
+function showFreeGames() {
+  const freeGames = games.filter(game => game.price === 0);
+  currentPage = 1;
+  renderGames(freeGames);
+}
+
+function handleSearch(e) {
+  const term = e.target.value.toLowerCase();
+  if (term.length < 2) {
+    document.getElementById('searchResults').classList.add('hidden');
+    return;
+  }
+  
+  const results = games.filter(game => 
+    game.title.toLowerCase().includes(term) || 
+    game.genre.toLowerCase().includes(term) ||
+    game.platform.toLowerCase().includes(term)
+  ).slice(0, 5);
+  
+  const resultsContainer = document.getElementById('searchResults');
+  resultsContainer.innerHTML = results.map(game => `
+    <div class="p-3 hover:bg-gray-800 cursor-pointer border-b border-gray-800 last:border-b-0" onclick="openGame(${game.id})">
+      <div class="flex items-center gap-3">
+        <img src="${game.img}" class="w-12 h-12 object-cover rounded">
+        <div>
+          <h4 class="font-bold text-sm">${game.title}</h4>
+          <p class="text-gray-400 text-xs">${game.platform} • ${game.genre}</p>
+          <p class="text-green-400 text-xs font-bold">${game.price === 0 ? 'FREE' : '₹' + game.price}</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  
+  resultsContainer.classList.remove('hidden');
+}
+
+function handleMobileSearch(e) {
+  const term = e.target.value.toLowerCase();
+  const resultsContainer = document.getElementById('mobileSearchResults');
+  
+  if (term.length < 2) {
+    resultsContainer.innerHTML = '<p class="text-gray-500 text-center py-4">Type to search games</p>';
+    return;
+  }
+  
+  const results = games.filter(game => 
+    game.title.toLowerCase().includes(term) || 
+    game.genre.toLowerCase().includes(term)
+  );
+  
+  if (results.length === 0) {
+    resultsContainer.innerHTML = '<p class="text-gray-500 text-center py-4">No games found</p>';
+    return;
+  }
+  
+  resultsContainer.innerHTML = results.map(game => `
+    <div class="post-card p-3 flex gap-3 cursor-pointer" onclick="openGame(${game.id}); closeMobileSearch();">
+      <img src="${game.img}" class="w-16 h-16 object-cover rounded">
+      <div class="flex-1">
+        <h4 class="font-bold">${game.title}</h4>
+        <p class="text-gray-400 text-xs">${game.platform} • ${game.genre}</p>
+        <p class="text-green-400 text-sm font-bold mt-1">${game.price === 0 ? 'FREE' : '₹' + game.price}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openMobileSearch() {
+  document.getElementById('mobileSearchOverlay').classList.remove('hidden');
+  document.getElementById('mobileSearchInput').focus();
+}
+
+function closeMobileSearch() {
+  document.getElementById('mobileSearchOverlay').classList.add('hidden');
+  document.getElementById('mobileSearchInput').value = '';
+  document.getElementById('mobileSearchResults').innerHTML = '';
+}
+
+function toggleViewMode() {
+  listView = !listView;
+  const icon = document.getElementById('viewModeIcon');
+  icon.className = listView ? 'fas fa-list' : 'fas fa-th';
+  renderGames();
+}
+
+function loadMoreGames() {
+  currentPage++;
+  renderGames();
+}
+
+// ========== UTILITY FUNCTIONS ==========
+function getStars(rating) {
+  let stars = '';
+  for (let i = 1; i <= 5; i++) {
+    if (i <= Math.floor(rating)) {
+      stars += '<i class="fas fa-star rating-stars"></i>';
+    } else if (i === Math.ceil(rating) && !Number.isInteger(rating)) {
+      stars += '<i class="fas fa-star-half-alt rating-stars"></i>';
+    } else {
+      stars += '<i class="far fa-star rating-stars"></i>';
+    }
+  }
+  return stars;
+}
+
+function showToast(message, type = 'success') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `
+    <div class="flex items-center gap-2">
+      ${type === 'success' ? '✅' : type === 'error' ? '❌' : '⚠️'}
+      <span>${message}</span>
+    </div>
+  `;
+  
+  document.getElementById('toastContainer').appendChild(toast);
+  
+  setTimeout(() => toast.classList.add('show'), 10);
+  
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function whatsappSupport() {
+  const message = "Hello, I need support with my order.";
+  window.open(`https://wa.me/919313339081?text=${encodeURIComponent(message)}`, '_blank');
+}
+
+function whatsappOrder(game) {
+  const message = `Hello, I want to order this game:\n\n${game.title} (${game.platform})\nPrice: ₹${game.price}\n\nPlease provide payment details.`;
+  window.open(`https://wa.me/919313339081?text=${encodeURIComponent(message)}`, '_blank');
+}
+
+function setupTabs() {
+  const tabs = ['tabGames', 'tabDeals', 'tabCategories', 'tabOrders'];
+  
+  tabs.forEach(tabId => {
+    const tab = document.getElementById(tabId);
+    if (tab) {
+      tab.addEventListener('click', function() {
+        // Remove active class from all tabs
+        tabs.forEach(id => {
+          const t = document.getElementById(id);
+          if (t) {
+            t.classList.remove('tab-active', 'text-gray-500');
+            t.classList.add('text-gray-500');
+          }
+        });
+        
+        // Add active class to clicked tab
+        this.classList.remove('text-gray-500');
+        this.classList.add('tab-active');
+        
+        // Handle tab content
+        const tabName = this.textContent.toLowerCase();
+        if (tabName === 'deals') {
+          const dealGames = games.filter(g => g.originalPrice);
+          currentPage = 1;
+          renderGames(dealGames);
+        } else if (tabName === 'categories') {
+          showToast('Categories view would show here', 'info');
+        } else if (tabName === 'orders') {
+          openOrders();
+        } else {
+          currentPlatform = 'All';
+          currentPage = 1;
+          renderGames();
+        }
+      });
+    }
+  });
+}
+
+function showTab(tabName) {
+  const tabs = {
+    'games': 'tabGames',
+    'deals': 'tabDeals',
+    'categories': 'tabCategories',
+    'orders': 'tabOrders'
+  };
+  
+  if (tabs[tabName]) {
+    document.getElementById(tabs[tabName]).click();
+  }
+}
+
+// ========== INITIALIZE APP ==========
+document.addEventListener('DOMContentLoaded', init);
+
+// Close search results when clicking outside
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#searchInput') && !e.target.closest('#searchResults')) {
+    document.getElementById('searchResults').classList.add('hidden');
+  }
+});
+</script>
+</body>
+</html>
